@@ -3,73 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5C50F6">
 <title>Catálogo</title>
 <style>
-  :root { --color: #5C50F6; --on-color: #fff; --fondo: #FAFAFC; --texto: #1c1c1e; --suave: #7a7a86; }
+  :root {
+    --color: #5C50F6; --oscuro: #3F34C9; --suave: #EEEDFE; --on-color: #fff;
+    --fondo: #F5F5FA; --texto: #17171C; --gris: #7B7B88;
+    --sombra: 0 6px 20px rgba(20, 20, 50, .08);
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); padding-bottom: 90px; }
-  button { font: inherit; border: 0; cursor: pointer; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); padding-bottom: 110px; }
+  button, input { font: inherit; border: 0; outline: 0; }
+  button { cursor: pointer; }
   .oculto { display: none !important; }
+  .contenedor { max-width: 1000px; margin: 0 auto; }
 
-  header { background: var(--color); color: var(--on-color); padding: 28px 20px 22px; border-radius: 0 0 24px 24px; }
-  header h1 { font-size: 1.6rem; }
-  header p { opacity: .85; margin-top: 6px; font-size: .95rem; }
+  /* ===== Encabezado ===== */
+  header { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--color), var(--oscuro)); color: var(--on-color); padding: 26px 20px 58px; border-radius: 0 0 32px 32px; }
+  header::before, header::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); }
+  header::before { width: 220px; height: 220px; right: -70px; top: -90px; }
+  header::after { width: 140px; height: 140px; left: -50px; bottom: -70px; }
+  .fila-tienda { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 56px; height: 56px; flex: none; border-radius: 18px; background: rgba(255,255,255,.22); backdrop-filter: blur(6px); display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; border: 1px solid rgba(255,255,255,.3); }
+  header h1 { font-size: 1.45rem; line-height: 1.15; }
+  header p { opacity: .85; margin-top: 4px; font-size: .9rem; }
+  .en-linea { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: .78rem; font-weight: 600; background: rgba(255,255,255,.18); padding: 5px 11px; border-radius: 99px; }
+  .en-linea i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.3); }
 
-  #categorias { display: flex; gap: 8px; overflow-x: auto; padding: 16px 20px 4px; scrollbar-width: none; }
+  /* ===== Buscador ===== */
+  .buscador { position: relative; margin: -28px 20px 0; z-index: 2; }
+  .buscador svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; stroke: var(--gris); }
+  .buscador input { width: 100%; padding: 16px 44px 16px 46px; border-radius: 18px; background: #fff; box-shadow: var(--sombra); font-size: 1rem; }
+  .buscador input:focus { box-shadow: var(--sombra), 0 0 0 2px var(--color); }
+  #limpiar { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; background: #ececf2; color: var(--gris); }
+
+  /* ===== Categorías ===== */
+  .barra-cat { position: sticky; top: 0; z-index: 4; background: rgba(245,245,250,.88); backdrop-filter: blur(10px); padding: 14px 0 10px; margin-top: 6px; }
+  #categorias { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
   #categorias::-webkit-scrollbar { display: none; }
-  .chip { flex: none; padding: 9px 16px; border-radius: 99px; background: #ececf0; color: var(--texto); font-weight: 600; font-size: .9rem; }
-  .chip.activo { background: var(--color); color: var(--on-color); }
+  .chip { flex: none; padding: 9px 18px; border-radius: 99px; background: #fff; color: var(--texto); font-weight: 600; font-size: .88rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); transition: transform .15s, background .2s; }
+  .chip:active { transform: scale(.95); }
+  .chip.activo { background: var(--color); color: var(--on-color); box-shadow: 0 6px 14px color-mix(in srgb, var(--color) 40%, transparent); }
+  #contador { padding: 6px 20px 0; font-size: .82rem; color: var(--gris); }
 
-  #grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 16px 20px; }
-  @media (min-width: 700px) { #grid { grid-template-columns: repeat(4, 1fr); max-width: 1000px; margin: 0 auto; } }
-  .card { background: #fff; border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: left; display: flex; flex-direction: column; gap: 6px; }
-  .foto { height: 110px; border-radius: 10px; background: #f0f0f4; display: grid; place-items: center; font-size: 2rem; }
-  .card h3 { font-size: .95rem; line-height: 1.2; }
-  .precio { color: var(--color); font-weight: 700; }
-  .stock { font-size: .75rem; color: var(--suave); }
-  .agotado { color: #d33; }
+  /* ===== Productos ===== */
+  #grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 12px 20px; }
+  @media (min-width: 700px) { #grid { grid-template-columns: repeat(4, 1fr); } }
+  .card { position: relative; background: #fff; border-radius: 22px; padding: 8px 8px 12px; box-shadow: var(--sombra); cursor: pointer; animation: sube .45s both; transition: transform .15s; }
+  .card:active { transform: scale(.97); }
+  @keyframes sube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .foto { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; display: grid; place-items: center; color: rgba(255,255,255,.95); }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .foto .inicial { font-size: 3.4rem; font-weight: 800; text-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .foto::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.14); right: -24px; top: -24px; }
+  .etiqueta { position: absolute; left: 8px; top: 8px; z-index: 2; background: rgba(255,255,255,.92); color: var(--texto); font-size: .68rem; font-weight: 700; padding: 4px 9px; border-radius: 99px; }
+  .etiqueta.rojo { background: #ef4444; color: #fff; }
+  .info { padding: 10px 6px 0; }
+  .info h3 { font-size: .93rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+  .info small { color: var(--gris); font-size: .74rem; }
+  .fila-precio { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .precio { font-weight: 800; font-size: 1.05rem; color: var(--color); }
+  .mas { width: 36px; height: 36px; border-radius: 12px; background: var(--color); color: var(--on-color); font-size: 1.4rem; line-height: 1; display: grid; place-items: center; transition: transform .15s; }
+  .mas:active { transform: scale(.88); }
+  .mas:disabled { background: #d9d9e1; }
 
-  .mensaje { text-align: center; color: var(--suave); padding: 50px 24px; }
+  .vacio { text-align: center; color: var(--gris); padding: 60px 30px; grid-column: 1 / -1; }
+  .vacio b { display: block; font-size: 2.4rem; margin-bottom: 8px; }
+  .vacio button { margin-top: 14px; padding: 11px 20px; border-radius: 12px; background: var(--color); color: var(--on-color); font-weight: 700; }
+  .esqueleto { height: 230px; border-radius: 22px; background: linear-gradient(90deg, #ececf2 25%, #f7f7fb 50%, #ececf2 75%); background-size: 200% 100%; animation: brillo 1.2s infinite; }
+  @keyframes brillo { to { background-position: -200% 0; } }
 
-  /* Ventanas inferiores */
-  #fondo { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10; }
-  .hoja { position: fixed; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); z-index: 11; max-width: 600px; margin: 0 auto; }
-  .hoja h2 { font-size: 1.3rem; margin-bottom: 6px; }
-  .hoja .desc { color: var(--suave); margin: 10px 0 16px; line-height: 1.4; }
-  .cerrar { float: right; background: #ececf0; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; }
+  /* ===== Pantalla de detalle ===== */
+  #detalle { position: fixed; inset: 0; z-index: 20; background: #fff; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .32s cubic-bezier(.3,.8,.3,1); visibility: hidden; }
+  #detalle.abierta { transform: none; visibility: visible; }
+  #detalle .scroll { flex: 1; overflow-y: auto; }
+  .hero { position: relative; height: 46vh; min-height: 280px; max-height: 460px; display: grid; place-items: center; color: #fff; overflow: hidden; border-radius: 0 0 32px 32px; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .inicial { font-size: 8rem; font-weight: 800; text-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  .hero::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.13); right: -80px; top: -80px; }
+  .atras { position: absolute; left: 16px; top: calc(16px + env(safe-area-inset-top)); z-index: 3; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 4px 14px rgba(0,0,0,.15); display: grid; place-items: center; }
+  .atras svg { width: 22px; height: 22px; stroke: var(--texto); }
+  .cuerpo { padding: 22px 22px 30px; max-width: 640px; margin: 0 auto; animation: sube .4s .1s both; }
+  .cuerpo .cat { display: inline-block; background: var(--suave); color: var(--color); font-weight: 700; font-size: .78rem; padding: 5px 12px; border-radius: 99px; }
+  .cuerpo h2 { font-size: 1.6rem; line-height: 1.2; margin: 12px 0 8px; }
+  .cuerpo .precio-grande { font-size: 1.7rem; font-weight: 800; color: var(--color); }
+  .stock-pill { display: inline-block; margin-left: 10px; font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #dcfce7; color: #15803d; vertical-align: middle; }
+  .stock-pill.rojo { background: #fee2e2; color: #b91c1c; }
+  .cuerpo h4 { margin: 22px 0 8px; font-size: .95rem; }
+  .cuerpo .desc { color: #55555f; line-height: 1.55; white-space: pre-line; }
+  .pie { display: flex; gap: 12px; align-items: center; padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #eee; box-shadow: 0 -8px 24px rgba(0,0,0,.05); }
+  .cantidad { display: flex; align-items: center; background: var(--fondo); border-radius: 14px; }
+  .cantidad button { width: 42px; height: 46px; background: none; font-size: 1.3rem; font-weight: 700; }
+  .cantidad span { min-width: 26px; text-align: center; font-weight: 800; }
+  .principal { flex: 1; padding: 15px; border-radius: 14px; background: var(--color); color: var(--on-color); font-weight: 800; font-size: 1rem; box-shadow: 0 8px 18px color-mix(in srgb, var(--color) 35%, transparent); }
+  .principal:active { transform: scale(.98); }
+  .principal:disabled { background: #d9d9e1; box-shadow: none; }
+  .whatsapp { background: #25D366; box-shadow: 0 8px 18px rgba(37,211,102,.35); color: #fff; width: 100%; margin-top: 16px; flex: none; }
 
-  .cantidad { display: flex; align-items: center; gap: 14px; }
-  .cantidad button { width: 38px; height: 38px; border-radius: 50%; background: #ececf0; font-size: 1.2rem; font-weight: 700; }
-  .cantidad span { min-width: 24px; text-align: center; font-weight: 700; }
-  .principal { width: 100%; padding: 15px; border-radius: 14px; background: var(--color); color: var(--on-color); font-weight: 700; font-size: 1rem; margin-top: 16px; }
-  .principal:disabled { opacity: .5; }
-  .whatsapp { background: #25D366; color: #fff; }
+  /* ===== Carrito ===== */
+  #fondo { position: fixed; inset: 0; background: rgba(10,10,25,.5); z-index: 30; opacity: 0; transition: opacity .25s; }
+  #fondo.abierta { opacity: 1; }
+  #hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-width: 620px; margin: 0 auto; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 28px 28px 0 0; padding: 12px 20px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .3s cubic-bezier(.3,.8,.3,1); visibility: hidden; }
+  #hoja.abierta { transform: none; visibility: visible; }
+  .asa { width: 44px; height: 5px; border-radius: 9px; background: #ddd; margin: 0 auto 14px; }
+  #hoja h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .linea { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f4; }
+  .linea .mini { width: 52px; height: 52px; flex: none; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.3rem; overflow: hidden; position: relative; }
+  .linea .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .linea .datos { flex: 1; min-width: 0; }
+  .linea .datos b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .linea .datos small { color: var(--gris); }
+  .linea .cantidad button { width: 34px; height: 36px; }
+  .nombre-cliente { width: 100%; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--fondo); }
+  .total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-top: 16px; }
+  .vaciar { display: block; margin: 12px auto 0; background: none; color: var(--gris); font-size: .85rem; text-decoration: underline; }
 
-  .linea { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #eee; }
-  .linea small { color: var(--suave); }
-  .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin-top: 14px; }
+  #barra { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6; max-width: 568px; margin: 0 auto; background: linear-gradient(135deg, var(--color), var(--oscuro)); color: var(--on-color); border-radius: 20px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; box-shadow: 0 12px 28px color-mix(in srgb, var(--color) 45%, transparent); animation: sube .3s both; }
+  #barra.rebota { animation: rebota .35s; }
+  @keyframes rebota { 40% { transform: scale(1.04); } }
+  #barra .burbuja { background: rgba(255,255,255,.25); border-radius: 99px; padding: 3px 11px; margin-left: 8px; font-size: .85rem; }
 
-  #barra { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 568px; margin: 0 auto; background: var(--color); color: var(--on-color); border-radius: 16px; padding: 15px 18px; display: flex; justify-content: space-between; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 5; }
+  #aviso { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); z-index: 50; background: #17171C; color: #fff; padding: 11px 18px; border-radius: 99px; font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: .3s; white-space: nowrap; }
+  #aviso.visible { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 id="nombreTienda">Cargando…</h1>
-  <p id="descTienda"></p>
+  <div class="contenedor">
+    <div class="fila-tienda">
+      <div class="avatar" id="avatar">…</div>
+      <div>
+        <h1 id="nombreTienda">Cargando…</h1>
+        <p id="descTienda"></p>
+      </div>
+    </div>
+    <span class="en-linea"><i></i> Catálogo en línea</span>
+  </div>
 </header>
 
-<div id="categorias"></div>
-<div id="grid"></div>
-<div id="mensaje" class="mensaje oculto"></div>
+<div class="contenedor">
+  <div class="buscador">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="buscar" type="search" placeholder="Buscar productos…" autocomplete="off">
+    <button id="limpiar" class="oculto" aria-label="Borrar búsqueda">✕</button>
+  </div>
+  <div class="barra-cat"><div id="categorias"></div></div>
+  <div id="contador"></div>
+  <div id="grid">
+    <div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div>
+  </div>
+</div>
+
+<!-- Detalle del producto (pantalla completa) -->
+<div id="detalle" aria-hidden="true"></div>
+
+<!-- Carrito -->
+<div id="fondo" class="oculto"></div>
+<div id="hoja"></div>
 
 <button id="barra" class="oculto"></button>
-
-<div id="fondo" class="oculto"></div>
-<div id="hoja" class="hoja oculto"></div>
+<div id="aviso"></div>
 
 <script>
-// ===== Conexión con Supabase (la clave "publishable" es pública y solo permite LEER) =====
+// ===== Supabase (clave "publishable": pública, solo permite LEER) =====
 const SUPABASE_URL = "https://lzjczfvvwkmorprzjxzr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dvomZFwqvUnGd6rvERALXg_W2Smv2vd";
 
@@ -80,179 +178,286 @@ async function consultar(ruta) {
 }
 
 // ===== Estado =====
-let tienda = null;
-let productos = [];
-let categoriaActual = "Todos";
-const carrito = {};          // { idProducto: cantidad }
+let tienda = null, productos = [];
+let categoriaActual = "Todos", textoBusqueda = "";
+let carrito = {};                       // { idProducto: cantidad }
+let matiz = 250;                        // tono (0-360) del color de la tienda
 
 const $ = id => document.getElementById(id);
 const soles = n => "S/ " + Number(n).toFixed(2);
+const esc = t => { const d = document.createElement("div"); d.textContent = t ?? ""; return d.innerHTML; };
+const normalizar = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const urlSegura = u => typeof u === "string" && /^https:\/\//i.test(u) ? u : "";
 
-// Evita que un texto con símbolos HTML rompa la página (o inyecte código)
-function esc(t) {
-  const d = document.createElement("div");
-  d.textContent = t ?? "";
-  return d.innerHTML;
+// ===== Utilidades de color =====
+function hexAHsl(hex) {
+  let [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = Math.round(h * 60); if (h < 0) h += 360;
+  const l = (max + min) / 2;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return [h, Math.round(s * 100), Math.round(l * 100)];
+}
+// Degradado único por producto, en la gama del color de la tienda
+function degradado(nombre) {
+  let h = 0; for (const c of nombre) h = (h * 31 + c.charCodeAt(0)) % 997;
+  const m = (matiz + ((h % 7) - 3) * 16 + 360) % 360;
+  return `linear-gradient(135deg, hsl(${m} 72% 62%), hsl(${(m + 28) % 360} 70% 46%))`;
+}
+// Imagen real si existe; si no, degradado con la inicial
+function fotoHTML(p) {
+  const url = urlSegura(p.imagen_url);
+  return (url ? `<img src="${esc(url)}" alt="${esc(p.nombre)}" loading="lazy">` : "")
+       + `<span class="inicial">${esc((p.nombre || "?").trim().charAt(0).toUpperCase())}</span>`;
+}
+function quitarImagenRota(raiz) {
+  raiz.querySelectorAll("img").forEach(i => i.addEventListener("error", () => i.remove()));
 }
 
 // ===== Inicio =====
 async function iniciar() {
   const id = new URLSearchParams(location.search).get("tienda");
-  if (!id) return error("Este enlace no tiene una tienda. Pide el enlace al vendedor.");
-
+  if (!id) return fallo("Este enlace no tiene una tienda", "Pide el enlace al vendedor.");
   try {
     const t = await consultar("tiendas?id=eq." + encodeURIComponent(id) + "&select=*");
-    if (t.length === 0) return error("Esta tienda todavía no está publicada.");
+    if (!t.length) return fallo("Esta tienda aún no está publicada", "Vuelve a intentarlo más tarde.");
     tienda = t[0];
     productos = await consultar("productos?tienda_id=eq." + encodeURIComponent(id) + "&select=*&order=nombre");
   } catch (e) {
-    return error("No se pudo cargar el catálogo. Revisa tu conexión e intenta de nuevo.");
+    return fallo("No se pudo cargar el catálogo", "Revisa tu conexión.", true);
   }
-  pintarTienda();
-  pintarCategorias();
-  pintarProductos();
+  try { carrito = JSON.parse(localStorage.getItem("carrito_" + tienda.id)) || {}; } catch (e) { carrito = {}; }
+  limpiarCarrito();
+  pintarTienda(); pintarCategorias(); pintarProductos(); actualizarBarra();
 }
 
-function error(texto) {
+function fallo(titulo, detalle, reintentar) {
   $("nombreTienda").textContent = "Catálogo";
-  $("mensaje").textContent = texto;
-  $("mensaje").classList.remove("oculto");
+  $("avatar").textContent = "🛍️";
+  $("grid").innerHTML = `<div class="vacio"><b>😕</b><strong>${esc(titulo)}</strong><p>${esc(detalle)}</p>
+    ${reintentar ? '<button onclick="location.reload()">Reintentar</button>' : ""}</div>`;
 }
 
-// Aplica el color de la tienda y elige texto blanco o negro según el brillo
 function pintarTienda() {
   document.title = tienda.nombre;
   $("nombreTienda").textContent = tienda.nombre;
   $("descTienda").textContent = tienda.descripcion || "";
+  $("avatar").textContent = tienda.nombre.split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase();
   const hex = /^#[0-9a-fA-F]{6}$/.test(tienda.color) ? tienda.color : "#5C50F6";
+  const [h, s, l] = hexAHsl(hex);
+  matiz = h;
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const brillo = (r * 299 + g * 587 + b * 114) / 1000;
-  document.documentElement.style.setProperty("--color", hex);
-  document.documentElement.style.setProperty("--on-color", brillo > 160 ? "#1c1c1e" : "#fff");
+  const claro = (r * 299 + g * 587 + b * 114) / 1000 > 175;
+  const root = document.documentElement.style;
+  root.setProperty("--color", hex);
+  root.setProperty("--oscuro", `hsl(${h} ${s}% ${Math.max(l - 14, 12)}%)`);
+  root.setProperty("--suave", `hsl(${h} ${Math.min(s, 80)}% 95%)`);
+  root.setProperty("--on-color", claro ? "#17171C" : "#fff");
+  document.querySelector('meta[name="theme-color"]').content = hex;
 }
 
+// ===== Lista =====
 function pintarCategorias() {
   const nombres = ["Todos", ...new Set(productos.map(p => p.categoria))];
   $("categorias").innerHTML = nombres.map(n =>
-    `<button class="chip ${n === categoriaActual ? "activo" : ""}" data-cat="${esc(n)}">${esc(n)}</button>`
-  ).join("");
-  $("categorias").querySelectorAll(".chip").forEach(b =>
-    b.onclick = () => { categoriaActual = b.dataset.cat; pintarCategorias(); pintarProductos(); });
+    `<button class="chip ${n === categoriaActual ? "activo" : ""}" data-cat="${esc(n)}">${esc(n)}</button>`).join("");
+  $("categorias").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    categoriaActual = b.dataset.cat; pintarCategorias(); pintarProductos();
+  });
+}
+
+function visibles() {
+  const q = normalizar(textoBusqueda);
+  return productos.filter(p =>
+    (categoriaActual === "Todos" || p.categoria === categoriaActual) &&
+    (!q || normalizar(p.nombre).includes(q) || normalizar(p.descripcion).includes(q) || normalizar(p.categoria).includes(q)));
 }
 
 function pintarProductos() {
-  const lista = categoriaActual === "Todos" ? productos : productos.filter(p => p.categoria === categoriaActual);
-  $("mensaje").classList.toggle("oculto", lista.length > 0);
-  if (lista.length === 0) $("mensaje").textContent = "Todavía no hay productos en esta categoría.";
+  const lista = visibles();
+  $("contador").textContent = lista.length ? `${lista.length} producto${lista.length === 1 ? "" : "s"}` : "";
 
-  $("grid").innerHTML = lista.map(p => `
-    <button class="card" data-id="${esc(p.id)}">
-      <div class="foto">🛍️</div>
-      <h3>${esc(p.nombre)}</h3>
-      <span class="precio">${soles(p.precio)}</span>
-      <span class="stock ${p.stock > 0 ? "" : "agotado"}">${p.stock > 0 ? "Disponible" : "Agotado"}</span>
-    </button>`).join("");
-  $("grid").querySelectorAll(".card").forEach(c => c.onclick = () => abrirDetalle(c.dataset.id));
+  if (!lista.length) {
+    $("grid").innerHTML = `<div class="vacio"><b>🔍</b><strong>Sin resultados</strong>
+      <p>${textoBusqueda ? "Prueba con otra palabra." : "Todavía no hay productos aquí."}</p>
+      ${textoBusqueda || categoriaActual !== "Todos" ? '<button id="reset">Ver todo</button>' : ""}</div>`;
+    const r = $("reset"); if (r) r.onclick = () => { categoriaActual = "Todos"; textoBusqueda = ""; $("buscar").value = ""; $("limpiar").classList.add("oculto"); pintarCategorias(); pintarProductos(); };
+    return;
+  }
+
+  $("grid").innerHTML = lista.map((p, i) => {
+    const agotado = p.stock <= 0;
+    return `
+    <div class="card" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i, 10) * 40}ms">
+      <div class="foto" style="background:${degradado(p.nombre)}">
+        ${fotoHTML(p)}
+        <span class="etiqueta ${agotado ? "rojo" : ""}">${agotado ? "Agotado" : esc(p.categoria)}</span>
+      </div>
+      <div class="info">
+        <h3>${esc(p.nombre)}</h3>
+        <div class="fila-precio">
+          <span class="precio">${soles(p.precio)}</span>
+          <button class="mas" data-mas="${esc(p.id)}" aria-label="Agregar" ${agotado ? "disabled" : ""}>+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  quitarImagenRota($("grid"));
 }
 
-// ===== Ventanas =====
-function abrirHoja(html) {
-  $("hoja").innerHTML = html;
-  $("hoja").classList.remove("oculto");
-  $("fondo").classList.remove("oculto");
-}
-function cerrarHoja() {
-  $("hoja").classList.add("oculto");
-  $("fondo").classList.add("oculto");
-}
-$("fondo").onclick = cerrarHoja;
+$("grid").addEventListener("click", e => {
+  const mas = e.target.closest("[data-mas]");
+  if (mas) { e.stopPropagation(); return agregar(mas.dataset.mas, 1); }
+  const card = e.target.closest(".card");
+  if (card) abrirDetalle(card.dataset.id);
+});
 
-// ===== Detalle del producto =====
+$("buscar").addEventListener("input", e => {
+  textoBusqueda = e.target.value;
+  $("limpiar").classList.toggle("oculto", !textoBusqueda);
+  pintarProductos();
+});
+$("limpiar").onclick = () => { $("buscar").value = ""; textoBusqueda = ""; $("limpiar").classList.add("oculto"); pintarProductos(); $("buscar").focus(); };
+
+// ===== Navegación (el botón "atrás" del celular cierra las pantallas) =====
+let vistaAbierta = false;
+function abrirVista(fn) { fn(); if (!vistaAbierta) { history.pushState({ v: 1 }, ""); vistaAbierta = true; } }
+function cerrarVista() { if (vistaAbierta) history.back(); else ocultarTodo(); }
+window.addEventListener("popstate", () => { vistaAbierta = false; ocultarTodo(); });
+function ocultarTodo() {
+  $("detalle").classList.remove("abierta"); $("detalle").setAttribute("aria-hidden", "true");
+  $("hoja").classList.remove("abierta"); $("fondo").classList.remove("abierta");
+  setTimeout(() => $("fondo").classList.add("oculto"), 250);
+  document.body.style.overflow = "";
+}
+
+// ===== Detalle =====
 function abrirDetalle(id) {
-  const p = productos.find(x => x.id === id);
-  if (!p) return;
-  let cant = 1;
+  const p = productos.find(x => x.id === id); if (!p) return;
   const disponible = p.stock > 0;
+  let cant = 1;
 
-  abrirHoja(`
-    <button class="cerrar" id="x">✕</button>
-    <h2>${esc(p.nombre)}</h2>
-    <div class="precio" style="font-size:1.2rem">${soles(p.precio)}</div>
-    <p class="desc">${esc(p.descripcion) || "Sin descripción."}</p>
-    <p class="stock ${disponible ? "" : "agotado"}">${disponible ? "Quedan " + p.stock + " unidades" : "Agotado"}</p>
-    ${disponible ? `
-      <div class="cantidad" style="margin-top:14px">
-        <button id="menos">−</button><span id="cant">1</span><button id="mas">+</button>
-      </div>` : ""}
-    <button class="principal" id="agregar" ${disponible ? "" : "disabled"}>Agregar al carrito</button>`);
+  $("detalle").innerHTML = `
+    <div class="scroll">
+      <div class="hero" style="background:${degradado(p.nombre)}">
+        <button class="atras" id="atras" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        ${fotoHTML(p)}
+      </div>
+      <div class="cuerpo">
+        <span class="cat">${esc(p.categoria)}</span>
+        <h2>${esc(p.nombre)}</h2>
+        <span class="precio-grande">${soles(p.precio)}</span>
+        <span class="stock-pill ${disponible ? "" : "rojo"}">${disponible ? p.stock + " disponibles" : "Agotado"}</span>
+        <h4>Descripción</h4>
+        <p class="desc">${esc(p.descripcion) || "Este producto no tiene descripción."}</p>
+      </div>
+    </div>
+    <div class="pie">
+      ${disponible ? `<div class="cantidad"><button id="menos">−</button><span id="cant">1</span><button id="mas">+</button></div>` : ""}
+      <button class="principal" id="agregar" ${disponible ? "" : "disabled"}>${disponible ? "Agregar · " + soles(p.precio) : "No disponible"}</button>
+    </div>`;
+  quitarImagenRota($("detalle"));
+  $("atras").onclick = cerrarVista;
 
-  $("x").onclick = cerrarHoja;
-  if (!disponible) return;
-  $("menos").onclick = () => { cant = Math.max(1, cant - 1); $("cant").textContent = cant; };
-  $("mas").onclick = () => { cant = Math.min(p.stock, cant + 1); $("cant").textContent = cant; };
-  $("agregar").onclick = () => {
-    carrito[p.id] = Math.min(p.stock, (carrito[p.id] || 0) + cant);
-    cerrarHoja();
-    actualizarBarra();
-  };
+  if (disponible) {
+    const refrescar = () => { $("cant").textContent = cant; $("agregar").textContent = "Agregar · " + soles(p.precio * cant); };
+    $("menos").onclick = () => { cant = Math.max(1, cant - 1); refrescar(); };
+    $("mas").onclick = () => { cant = Math.min(p.stock, cant + 1); refrescar(); };
+    $("agregar").onclick = () => { agregar(p.id, cant); cerrarVista(); };
+  }
+  abrirVista(() => {
+    $("detalle").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    $("detalle").scrollTop = 0;
+    requestAnimationFrame(() => $("detalle").classList.add("abierta"));
+  });
 }
 
 // ===== Carrito =====
-const itemsCarrito = () => Object.entries(carrito)
-  .map(([id, cant]) => ({ p: productos.find(x => x.id === id), cant }))
-  .filter(i => i.p && i.cant > 0);
-const totalCarrito = () => itemsCarrito().reduce((s, i) => s + i.p.precio * i.cant, 0);
-
-function actualizarBarra() {
-  const n = itemsCarrito().reduce((s, i) => s + i.cant, 0);
-  $("barra").classList.toggle("oculto", n === 0);
-  $("barra").innerHTML = `<span>🛒 Ver carrito (${n})</span><span>${soles(totalCarrito())}</span>`;
+function guardar() { try { localStorage.setItem("carrito_" + tienda.id, JSON.stringify(carrito)); } catch (e) {} }
+function limpiarCarrito() {   // quita productos que ya no existen o sin stock
+  for (const id of Object.keys(carrito)) {
+    const p = productos.find(x => x.id === id);
+    if (!p || p.stock <= 0) delete carrito[id]; else carrito[id] = Math.min(carrito[id], p.stock);
+  }
+  guardar();
 }
-$("barra").onclick = abrirCarrito;
+const items = () => Object.entries(carrito).map(([id, cant]) => ({ p: productos.find(x => x.id === id), cant })).filter(i => i.p && i.cant > 0);
+const total = () => items().reduce((s, i) => s + i.p.precio * i.cant, 0);
+
+function agregar(id, cantidad) {
+  const p = productos.find(x => x.id === id); if (!p || p.stock <= 0) return;
+  const actual = carrito[id] || 0;
+  if (actual >= p.stock) return aviso("Ya tienes todo el stock disponible");
+  carrito[id] = Math.min(p.stock, actual + cantidad);
+  guardar(); actualizarBarra(true);
+  aviso("Agregado al carrito ✓");
+}
+
+function actualizarBarra(rebotar) {
+  const n = items().reduce((s, i) => s + i.cant, 0);
+  $("barra").classList.toggle("oculto", n === 0);
+  $("barra").innerHTML = `<span>🛒 Ver carrito <span class="burbuja">${n}</span></span><span>${soles(total())}</span>`;
+  if (rebotar) { $("barra").classList.remove("rebota"); void $("barra").offsetWidth; $("barra").classList.add("rebota"); }
+}
+$("barra").onclick = () => abrirVista(abrirCarrito);
 
 function abrirCarrito() {
-  const items = itemsCarrito();
-  if (items.length === 0) return cerrarHoja();
+  const lista = items();
+  if (!lista.length) { ocultarTodo(); return; }
+  const nombrePrevio = $("nombreCliente") ? $("nombreCliente").value : "";
 
-  abrirHoja(`
-    <button class="cerrar" id="x">✕</button>
+  $("hoja").innerHTML = `
+    <div class="asa"></div>
     <h2>Tu pedido</h2>
-    ${items.map(i => `
+    ${lista.map(i => `
       <div class="linea">
-        <div>${esc(i.p.nombre)}<br><small>${soles(i.p.precio)} c/u</small></div>
-        <div class="cantidad">
-          <button data-menos="${esc(i.p.id)}">−</button><span>${i.cant}</span><button data-mas="${esc(i.p.id)}">+</button>
-        </div>
+        <div class="mini" style="background:${degradado(i.p.nombre)}">${fotoHTML(i.p).replace('class="inicial"', 'class="ini-mini"')}</div>
+        <div class="datos"><b>${esc(i.p.nombre)}</b><small>${soles(i.p.precio)} c/u</small></div>
+        <div class="cantidad"><button data-menos="${esc(i.p.id)}">−</button><span>${i.cant}</span><button data-mas="${esc(i.p.id)}">+</button></div>
       </div>`).join("")}
-    <div class="total"><span>Total</span><span>${soles(totalCarrito())}</span></div>
-    <button class="principal whatsapp" id="enviar">Pedir por WhatsApp</button>`);
+    <input id="nombreCliente" class="nombre-cliente" placeholder="Tu nombre (opcional)" value="${esc(nombrePrevio)}">
+    <div class="total"><span>Total</span><span>${soles(total())}</span></div>
+    <button class="principal whatsapp" id="enviar">Pedir por WhatsApp</button>
+    <button class="vaciar" id="vaciar">Vaciar carrito</button>`;
+  quitarImagenRota($("hoja"));
 
-  $("x").onclick = cerrarHoja;
   $("hoja").querySelectorAll("[data-menos]").forEach(b => b.onclick = () => cambiar(b.dataset.menos, -1));
-  $("hoja").querySelectorAll("[data-mas]").forEach(b => b.onclick = () => cambiar(b.dataset.mas, +1));
+  $("hoja").querySelectorAll("[data-mas]").forEach(b => b.onclick = () => cambiar(b.dataset.mas, 1));
   $("enviar").onclick = enviarWhatsApp;
+  $("vaciar").onclick = () => { carrito = {}; guardar(); actualizarBarra(); cerrarVista(); };
+
+  $("fondo").classList.remove("oculto");
+  requestAnimationFrame(() => { $("fondo").classList.add("abierta"); $("hoja").classList.add("abierta"); });
+  document.body.style.overflow = "hidden";
 }
+$("fondo").onclick = cerrarVista;
 
 function cambiar(id, delta) {
   const p = productos.find(x => x.id === id);
   const nueva = (carrito[id] || 0) + delta;
-  if (nueva <= 0) delete carrito[id];
-  else carrito[id] = Math.min(p.stock, nueva);
-  actualizarBarra();
+  if (nueva <= 0) delete carrito[id]; else carrito[id] = Math.min(p.stock, nueva);
+  guardar(); actualizarBarra();
+  if (!items().length) return cerrarVista();
   abrirCarrito();
 }
 
-// ===== Pedido por WhatsApp =====
 function enviarWhatsApp() {
-  const lineas = itemsCarrito().map(i =>
-    `• ${i.cant} x ${i.p.nombre} = ${soles(i.p.precio * i.cant)}`);
-  const texto = `Hola, quiero hacer un pedido en ${tienda.nombre}:\n\n${lineas.join("\n")}\n\nTotal: ${soles(totalCarrito())}`;
-
-  // Solo números; si tiene 9 dígitos (Perú) se agrega el 51
+  const nombre = $("nombreCliente").value.trim();
+  const lineas = items().map(i => `• ${i.cant} x ${i.p.nombre} = ${soles(i.p.precio * i.cant)}`);
+  const texto = `Hola, quiero hacer un pedido en ${tienda.nombre}${nombre ? " (a nombre de " + nombre + ")" : ""}:\n\n${lineas.join("\n")}\n\nTotal: ${soles(total())}`;
   let numero = (tienda.whatsapp || "").replace(/\D/g, "");
-  if (numero.length === 9) numero = "51" + numero;
-
+  if (numero.length === 9) numero = "51" + numero;     // Perú
   window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(texto), "_blank");
+}
+
+// ===== Aviso breve =====
+let temporizador;
+function aviso(texto) {
+  $("aviso").textContent = texto; $("aviso").classList.add("visible");
+  clearTimeout(temporizador); temporizador = setTimeout(() => $("aviso").classList.remove("visible"), 1800);
 }
 
 iniciar();
